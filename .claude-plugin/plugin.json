@@ -1,0 +1,20 @@
+{
+  "name": "karpathy-guidelines",
+  "description": "Behavioral conductor for agentic coding grounded in Andrej Karpathy's observations plus Anthropic's agent best-practices: plan before coding, keep changes minimal and surgical, close the loop with a runnable check, dial autonomy to the task, and engineer the context. Delegates minimalism to ponytail and problem-framing to thinking-tools.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Pete Kloehn"
+  },
+  "homepage": "https://github.com/pkloehn1/karpathy-minimalism",
+  "repository": "https://github.com/pkloehn1/karpathy-minimalism",
+  "license": "MIT",
+  "keywords": [
+    "karpathy",
+    "agentic-coding",
+    "minimalism",
+    "code-review",
+    "agent-skills",
+    "best-practices",
+    "software-3.0"
+  ]
+}

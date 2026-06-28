@@ -1,0 +1,23 @@
+{
+  "name": "karpathy-minimalism",
+  "owner": {
+    "name": "Pete Kloehn"
+  },
+  "description": "Single-plugin marketplace publishing karpathy-guidelines: a behavioral conductor for agentic coding grounded in Andrej Karpathy's thought leadership.",
+  "plugins": [
+    {
+      "name": "karpathy-guidelines",
+      "source": "./",
+      "description": "A conductor for disciplined agentic coding: the Plan->Generate->Verify loop with minimalism and surgical guardrails and an autonomy governor, an input-quality clarify behavior, and delegation seams to ponytail (minimalism) and thinking-tools (problem-framing).",
+      "category": "development",
+      "tags": [
+        "karpathy",
+        "agentic-coding",
+        "minimalism",
+        "code-review",
+        "agent-skills",
+        "best-practices"
+      ]
+    }
+  ]
+}
