@@ -12,6 +12,8 @@ name: validate
   pull_request:
     branches: [main]
   workflow_dispatch: {}
+  schedule:
+    - cron: "0 6 * * 1"
 
 permissions: {}
 
@@ -62,28 +64,53 @@ jobs:
           [ "${fail}" -eq 0 ] && echo "OK: agents valid"
           exit "${fail}"
 
+      # A shared-block edit lands by giving the repositories' branches the same name.
       - name: Check the shared when-to-ask block matches lastmile
         env:
-          SIBLING_URL: https://raw.githubusercontent.com/pkloehn1/lastmile/main/skills/lastmile/SKILL.md
+          SIBLING_RAW: https://raw.githubusercontent.com/pkloehn1/lastmile
+          SIBLING_FILE: skills/lastmile/SKILL.md
         run: |
           set -Eeuo pipefail
           start='<!-- shared:when-to-ask:start -->'
           end='<!-- shared:when-to-ask:end -->'
-          has_block() { awk -v s="${start}" -v e="${end}" 'index($0,s){a=1} index($0,e){b=1} END{exit !(a&&b)}' "$1"; }
+          here=skills/karpathy-guidelines/SKILL.md
+          branch="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          # 0: one start marker, then one end marker; 1: no marker; 2: malformed.
+          has_block() {
+            awk -v s="${start}" -v e="${end}" '
+              index($0,s){ns++; if(!sl) sl=NR}
+              index($0,e){ne++; if(!el) el=NR}
+              END{if(!ns && !ne) exit 1; if(ns==1 && ne==1 && sl<el) exit 0; exit 2}' "$1"
+          }
           block() { awk -v s="${start}" -v e="${end}" 'index($0,e){f=0} f; index($0,s){f=1}' "$1"; }
-          local_file=skills/karpathy-guidelines/SKILL.md
-          if ! has_block "${local_file}"; then
-            echo "FAIL ${local_file}: when-to-ask markers missing"; exit 1
+          rc=0; has_block "${here}" || rc=$?
+          if [ "${rc}" -ne 0 ]; then
+            echo "::error file=${here}::when-to-ask block missing or malformed: need one start marker before one end marker"
+            exit 1
           fi
-          sibling="$(mktemp)"
-          curl -fsSL --retry 3 "${SIBLING_URL}" -o "${sibling}"
-          if ! has_block "${sibling}"; then
-            echo "::notice::lastmile main has no when-to-ask block yet; comparison skipped"
+          other="$(mktemp)"
+          url="${SIBLING_RAW}/${branch}/${SIBLING_FILE}"
+          rc=0; status="$(curl -fsSL --retry 3 -o "${other}" -w '%{http_code}' "${url}")" || rc=$?
+          if [ "${rc}" -ne 0 ]; then
+            if [ "${status}" != 404 ] || [ "${branch}" = main ]; then
+              echo "::error::fetching ${url} failed (curl exit ${rc}, HTTP ${status})"
+              exit 1
+            fi
+            url="${SIBLING_RAW}/main/${SIBLING_FILE}"
+            curl -fsSL --retry 3 -o "${other}" "${url}"
+          fi
+          rc=0; has_block "${other}" || rc=$?
+          if [ "${rc}" -eq 1 ]; then
+            echo "::notice::lastmile has no when-to-ask block at ${url}; nothing to compare"
             exit 0
+          elif [ "${rc}" -ne 0 ]; then
+            echo "::error::lastmile's when-to-ask block at ${url} is malformed: need one start marker before one end marker"
+            exit 1
           fi
-          if diff <(block "${local_file}") <(block "${sibling}"); then
-            echo "OK: when-to-ask block matches lastmile"
+          if diff <(block "${here}") <(block "${other}"); then
+            echo "OK: when-to-ask text matches ${url}"
           else
-            echo "FAIL: when-to-ask block differs from lastmile main"; exit 1
+            echo "::error file=${here}::when-to-ask text differs from ${url} (diff above: < here, > lastmile)"
+            exit 1
           fi
 ...

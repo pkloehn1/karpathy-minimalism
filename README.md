@@ -27,7 +27,7 @@ Keeping minimalism and framing where they belong — instead of bloating one ski
 itself the point.
 
 The "when to ask" rule in Pillar 7 is shared verbatim with the
-[`lastmile`](https://github.com/pkloehn1/lastmile) plugin, and CI checks that the two copies match.
+[`lastmile`](https://github.com/pkloehn1/lastmile) plugin, and CI checks that the two copies match on every push and weekly. A change to the shared text lands by giving the branches in both repositories the same name.
 
 ## Install
 
