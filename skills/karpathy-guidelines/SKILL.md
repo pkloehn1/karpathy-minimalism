@@ -17,7 +17,7 @@ judgment - not every change needs the full rigor.
 
 If the request is under-specified, internally inconsistent, or an answer doesn't match what was asked,
 **name the specific gap and, when the answer changes what you build (see Pillar 7), ask one sharp
-question.** Don't hide confusion; don't guess on the user's behalf. ("You can outsource your thinking, but not your understanding.")
+question.** Don't hide confusion; don't guess on the user's behalf when the answer changes what you build. ("You can outsource your thinking, but not your understanding.")
 
 ## PLAN
 
@@ -54,8 +54,8 @@ as possible." Signal: net diff size.
 **7. Autonomy and Stay in the Loop** `[leash]` - Dial autonomy to task complexity: a tight leash on
 risky or ambiguous work, more rope on the routine. Keep the human in charge of judgment, taste, and
 responsibility for the quality bar - agents are powerful but fallible and stochastic. "Demo is
-works.any(); product is works.all()." A tight leash means a sharp question or a
-smaller step on the cases below, not more questions on everything.
+works.any(); product is works.all()." A tight leash means a smaller step or one
+sharp question where the rule below calls for one, not more questions on everything.
 
 <!-- shared:when-to-ask:start -->
 Ask only when the answer changes what you build or whether you build it.
