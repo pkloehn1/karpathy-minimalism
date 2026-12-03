@@ -61,4 +61,29 @@ jobs:
           done
           [ "${fail}" -eq 0 ] && echo "OK: agents valid"
           exit "${fail}"
+
+      - name: Check the shared when-to-ask block matches lastmile
+        env:
+          SIBLING_URL: https://raw.githubusercontent.com/pkloehn1/lastmile/main/skills/lastmile/SKILL.md
+        run: |
+          set -Eeuo pipefail
+          start='<!-- shared:when-to-ask:start -->'
+          end='<!-- shared:when-to-ask:end -->'
+          has_block() { awk -v s="${start}" -v e="${end}" 'index($0,s){a=1} index($0,e){b=1} END{exit !(a&&b)}' "$1"; }
+          block() { awk -v s="${start}" -v e="${end}" 'index($0,e){f=0} f; index($0,s){f=1}' "$1"; }
+          local_file=skills/karpathy-guidelines/SKILL.md
+          if ! has_block "${local_file}"; then
+            echo "FAIL ${local_file}: when-to-ask markers missing"; exit 1
+          fi
+          sibling="$(mktemp)"
+          curl -fsSL --retry 3 "${SIBLING_URL}" -o "${sibling}"
+          if ! has_block "${sibling}"; then
+            echo "::notice::lastmile main has no when-to-ask block yet; comparison skipped"
+            exit 0
+          fi
+          if diff <(block "${local_file}") <(block "${sibling}"); then
+            echo "OK: when-to-ask block matches lastmile"
+          else
+            echo "FAIL: when-to-ask block differs from lastmile main"; exit 1
+          fi
 ...
