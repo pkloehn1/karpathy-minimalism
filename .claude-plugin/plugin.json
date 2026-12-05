@@ -1,7 +1,7 @@
 {
   "name": "karpathy-guidelines",
   "description": "Behavioral conductor for agentic coding grounded in Andrej Karpathy's observations plus Anthropic's agent best-practices: plan before coding, keep changes minimal and surgical, close the loop with a runnable check, dial autonomy to the task, and engineer the context. Delegates minimalism to ponytail and problem-framing to thinking-tools.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Pete Kloehn"
   },
